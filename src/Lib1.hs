@@ -2,32 +2,36 @@ module Lib1
     ( examples
     ,Command(..)
     ,Dumpable(..)
-    ,Hangar(..)
+    ,Formation(..)
     ) where
 
 data Dumpable = Examples
   deriving Show
 
--- This is a "root" ADT representing your grammar,
--- Please expand this ADT as needed
-data Command = Dump Dumpable
-  | Inspect Hangar
-  | Add Hangar
-  | Remove Hangar
-  | Move Hangar Hangar 
- deriving Show
-
-data Hangar
-  =Jet String
-  |Prop String
-  |SubHangar [Hangar]
+-- Formation represents how jets can be combined
+data Formation 
+  = SingleJet String           -- Single jet (like F-16)
+  | Wing String               -- Basic wing formation
+  | Merge Formation Formation -- Merge two formations (recursive)
   deriving Show
 
+-- Commands now work with formations instead of hangars
+data Command 
+  = Dump Dumpable
+  | CreateFormation String String Int    -- Name, type, number of aircraft
+  | InspectFormation Formation
+  | MergeFormations Formation Formation String -- Merge formations into new one
+  | ShuffleFormation String
+  deriving Show
 
 examples :: [Command]
-examples = [Dump Examples
-    , Inspect (Jet "F-16")
-    , Add (SubHangar [Jet "MiG-29", Prop "C-130"])
-    , Remove (Jet "F-16")
-    , Move (Jet "MiG-29") (SubHangar [Jet "F-16", Prop "C-130"])
+examples = 
+    [ Dump Examples
+    , CreateFormation "Alpha Wing" "F-16" 4
+    , InspectFormation (SingleJet "MiG-29")
+    , MergeFormations 
+        (Merge (Wing "Alpha") (Wing "Beta"))
+        (Merge (Wing "Delta") (Wing "Gamma"))
+        "SuperWing"
+    , ShuffleFormation "Alpha Wing"
     ]
