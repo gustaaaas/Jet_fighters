@@ -8,12 +8,14 @@ module Lib1
 data Dumpable = Examples
   deriving Show
 
+-- Formation represents how jets can be combined
 data Formation 
   = SingleJet String           -- Single jet (like F-16)
   | Wing String               -- Basic wing formation
   | Merge Formation Formation -- Merge two formations (recursive)
   deriving Show
 
+-- Commands now work with formations
 data Command 
   = Dump Dumpable
   | CreateFormation String String Int    -- Name, type, number of aircraft
@@ -33,4 +35,3 @@ examples =
         "SuperWing"
     , ShuffleFormation "Alpha Wing"
     ]
-
