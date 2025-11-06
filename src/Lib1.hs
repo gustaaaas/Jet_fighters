@@ -15,7 +15,7 @@ data Formation
   | Merge Formation Formation -- Merge two formations (recursive)
   deriving Show
 
--- Commands now work with formations instead of hangars
+-- Commands now work with formations
 data Command 
   = Dump Dumpable
   | CreateFormation String String Int    -- Name, type, number of aircraft

@@ -10,20 +10,7 @@ This Domain Specific Language (DSL) is designed for managing military fighter fo
 - **Wings**: Basic formation units
 - **Formations**: Complex combinations of wings and other formations
 
-## Supported Operations (Commands)
-
-Operations in formation management system:
-
-1. **Create Formation**: `create formation "Alpha Wing" "F-16" 4`
-2. **Inspect Formation**: `inspect formation "MiG-29"`
-3. **Merge Formations**: `merge formation "Alpha" "Beta" to "SuperWing"`
-4. **Add Formation to Formation**: Add a formation to another formation (recursive case)
-5. **Merge Complex Formations**: Merge multiple nested formations into a bigger formation
-6. **Shuffle Formation**: `shuffle formation "Alpha Wing"`
-7. **View Examples**: `dump examples`
-
 ## BNF Grammar
-
 ```bnf
 <program> ::= <command>*
 
@@ -35,19 +22,22 @@ Operations in formation management system:
 
 <create_formation> ::= "create" <ws> "formation" <ws> <string> <ws> "type" <ws> <string> <ws> "units" <ws> <integer>
 
-<inspect_formation> ::= "inspect" <ws> "formation" <ws> <formation_item>
+<inspect_formation> ::= "inspect" <ws> "formation" <ws> <formation_ref>
 
-<merge_formations> ::= "merge" <ws> <formation_item> <ws> "to" <ws> "formation" <ws> <string>
+<merge_formations> ::= "merge" <ws> <formation_expr> <ws> "to" <ws> "formation" <ws> <string>
 
-<formation_item> ::= <jet_ref>
-                  | <wing_ref>
-                  | <merge_formations_ref>
+<formation_expr> ::= <formation_term>
+                  | <formation_expr> <ws> "and" <ws> <formation_term>
+
+<formation_term> ::= <formation_ref>
+                  | "(" <ws> <formation_expr> <ws> ")"
+
+<formation_ref> ::= <jet_ref>
+                 | <wing_ref>
 
 <jet_ref> ::= "jet" <ws> <string>
 
 <wing_ref> ::= "wing" <ws> <string>
-
-<merge_formations_ref> ::= "merge" <ws> <formation_item> <ws> "and" <ws> <formation_item>
 
 <shuffle_formation> ::= "shuffle" <ws> "formation" <ws> <string>
 
@@ -72,49 +62,44 @@ Operations in formation management system:
 
 <special_char> ::= "." | "," | "'" | "-" | "_" | "!" | "?" | "(" | ")" | "[" | "]" | "{" | "}"
 
-<ws> ::= " "
-```
-
-## Haskell ADT Implementation
-
-```haskell
-data Formation 
-  = SingleJet String
-  | Wing String
-  | Merge Formation Formation
-  deriving Show
-
-data Command 
-  = Dump Dumpable
-  | CreateFormation String String Int
-  | InspectFormation Formation
-  | MergeFormations Formation Formation String
-  | ShuffleFormation String
-  deriving Show
+<ws> ::= (" " | "\n" | "\t" | "\r")+
 ```
 
 ## Example Commands
 
-Here are example commands demonstrating the DSL capabilities:
-
-1. Create a basic formation:
-```haskell
-CreateFormation "Alpha Wing" "F-16" 4
+1. Create basic formations:
+```
+create formation "Alpha Wing" type "F-16" units 4
+create formation "Beta Wing" type "MiG-29" units 3
 ```
 
-2. Inspect a single jet:
-```haskell
-InspectFormation (SingleJet "MiG-29")
+2. Create more formations for nesting:
+```
+create formation "Delta Wing" type "Su-27" units 2
+create formation "Gamma Wing" type "F-35" units 3
 ```
 
-3. Merge formations (recursive case):
-```haskell
-MergeFormations (Merge (Wing "Alpha") (Wing "Beta"))
-                (Merge (Wing "Delta") (Wing "Gamma"))
-                "SuperWing"
+3. Inspect a single formation:
+```
+inspect formation jet "MiG-29"
 ```
 
-4. Shuffle an existing formation:
-```haskell
-ShuffleFormation "Alpha Wing"
+4. Merge formations (first level recursion):
+```
+merge wing "Alpha Wing" and wing "Beta Wing" to formation "SuperWing"
+```
+(changed)
+5. Complex merge (multi-level recursion):
+```
+merge ( wing "Alpha Wing" and wing "Beta Wing" ) and ( wing "Delta Wing" and wing "Gamma Wing" ) to formation "MegaWing"
+```
+
+6. Shuffle a formation:
+```
+shuffle formation "SuperWing"
+```
+
+7. View examples:
+```
+dump examples
 ```
