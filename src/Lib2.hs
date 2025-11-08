@@ -65,9 +65,7 @@ eqFormation (Lib1.Wing a) (Lib1.Wing b) = a == b
 eqFormation (Lib1.Merge a1 b1) (Lib1.Merge a2 b2) = eqFormation a1 a2 && eqFormation b1 b2
 eqFormation _ _ = False
 
---------------------------------------------------------------------------------
 -- Simple parser combinators (no monads/applicatives), symmetric to BNF
---------------------------------------------------------------------------------
 
 -- Combine: try p, if fails try q
 orElse :: Parser a -> Parser a -> Parser a
@@ -229,4 +227,5 @@ parseShuffleFormation = \inp -> case and3 (token "shuffle") ws1 (token "formatio
       Left e -> Left e
     Left e -> Left e
   Left e -> Left e
+
 
