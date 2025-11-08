@@ -10,8 +10,7 @@ import qualified Lib1
 type ErrorMsg = String
 type Parser a = String -> Either ErrorMsg (a, String)
 
--- | Parses user's input.
--- The function must be implemented and must have tests.
+--  Parses user's input.
 parseCommand :: Parser Lib1.Command
 parseCommand =
   orElse parseDumpExamples $
@@ -27,7 +26,6 @@ process c = ["Parsed as " ++ show c]
 class ToCliCommand a where
   toCliCommand :: a -> String
 
--- | You have to make your Command an instance of ToCliCommand class.
 -- Please remove all custom Show instances of Command ADT and
 -- use "deriving Show" only.
 instance ToCliCommand Lib1.Command where
@@ -51,8 +49,7 @@ toCliFormation (Lib1.Merge a b)   = unwords ["merge", toCliFormation a, "and", t
 q :: String -> String
 q s = '"' : s ++ "\""
 
--- | You have to make your Command an instance of Eq class.
--- Usage of "deriving Eq" is forbidden.
+
 instance Eq Lib1.Command where
   (==) :: Lib1.Command -> Lib1.Command -> Bool
   Lib1.Dump Lib1.Examples == Lib1.Dump Lib1.Examples = True
@@ -114,7 +111,7 @@ token t = \inp ->
     then Right (t, drop (length t) inp)
     else Left ("Expected '" ++ t ++ "'")
 
--- exactly one ASCII space per BNF; we'll accept one or more
+-- exactly one ASCII space per BNF
 ws1 :: Parser String
 ws1 = \inp -> case span (== ' ') inp of
   ("", _) -> Left "Expected space"
