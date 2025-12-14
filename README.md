@@ -122,17 +122,11 @@ When saving state, each formation is converted to a `create formation` command. 
 3. **Idempotency**: Re-executing the saved commands recreates the exact same state
 
 #### Commands Included in Persistence
-- ✅ `create formation` - Directly saved as-is
-- ❌ `inspect formation` - Read-only operation, not persisted
-- ✅ `merge formations` - Creates a new formation, which is saved as `create formation`
-- ✅ `shuffle formation` - Modifies existing formation type, updates the corresponding `create formation` command
-- ❌ `dump examples` - Utility command, not state-modifying
-
-#### Why Some Commands Are Not Persisted
-- **inspect formation**: Does not modify state, only displays information
-- **merge formations**: The result is a new formation that gets saved as a `create formation` command with type "Merged"
-- **shuffle formation**: Modifies an existing formation's type by appending " (shuffled)", which updates the saved `create formation` command
-- **dump examples**: System command that displays examples, not related to user state
+-  `create formation` - Directly saved as-is
+- `inspect formation` - Read-only operation, not persisted
+- `merge formations` - Creates a new formation, which is saved as `create formation`
+- `shuffle formation` - Modifies existing formation type, updates the corresponding `create formation` command
+- `dump examples` - Utility command, not state-modifying
 
 ### State Persistence Examples
 
@@ -174,12 +168,6 @@ create formation "Wing B" "F-35" 3
 create formation "Wing A" "F-16" 4
 ```
 
-**Explanation:**
-- Three original formations created
-- Merge operation created a new formation "Combined Force" with type "Merged"
-- All formations persisted individually
-- Order may vary (formations stored as a list)
-
 ### Loading State
 
 When the program starts:
@@ -192,71 +180,23 @@ When the program starts:
 
 - **Format**: Plain text, one command per line
 - **Location**: `state.txt` in the project root
-- **Encoding**: UTF-8
-- **Structure**: Each line is a valid DSL command that can be parsed and executed
-
-### Viewing Persisted State
-
-To manually inspect the saved state:
-
-```bash
-cat state.txt
-```
-
-Example output:
-```
-create formation "Gamma Force" "Su-57" 3
-create formation "Alpha Wing" "F-16" 4
-create formation "Beta Squadron" "F-35" 6
-```
+- **Structure**: Each line is a DSL command that can be parsed and executed
 
 ### State Persistence Demonstration
 
 The following demonstrates state persistence across program restarts:
 
 1. **First Session** - Create formations:
-```
-$ stack run fp2025-three
->>> create formation "Alpha Wing" "F-16" 4
-Created formation: Alpha Wing
->>> create formation "Beta Squadron" "F-35" 6
-Created formation: Beta Squadron
->>> inspect formation wing "Alpha Wing"
-Formation: Wing "Alpha Wing"
-Registered formations:
-  Beta Squadron (F-35, 6 units)
-  Alpha Wing (F-16, 4 units)
->>> [Ctrl+D]
-Goodbye!
-```
+
+<img width="747" height="361" alt="image" src="https://github.com/user-attachments/assets/32878db3-13a7-49a9-8504-a2b9b48c0953" />
 
 2. **Check State File**:
-```
-$ cat state.txt
-create formation "Beta Squadron" "F-35" 6
-create formation "Alpha Wing" "F-16" 4
-```
+
+<img width="571" height="102" alt="image" src="https://github.com/user-attachments/assets/5668f0d4-1c47-4865-a358-99a80fb2ce42" />
 
 3. **Second Session** - State automatically restored:
-```
-$ stack run fp2025-three
->>> inspect formation wing "Alpha Wing"
-Formation: Wing "Alpha Wing"
-Registered formations:
-  Alpha Wing (F-16, 4 units)
-  Beta Squadron (F-35, 6 units)
->>> create formation "Gamma Force" "Su-57" 3
-Created formation: Gamma Force
->>> [Ctrl+D]
-Goodbye!
-```
+<img width="672" height="197" alt="image" src="https://github.com/user-attachments/assets/2105cde1-b41c-4acf-be62-ee7286eee6c9" />
+
 
 4. **Updated State File**:
-```
-$ cat state.txt
-create formation "Gamma Force" "Su-57" 3
-create formation "Alpha Wing" "F-16" 4
-create formation "Beta Squadron" "F-35" 6
-```
-
-As shown, formations persist across program restarts, and the state file always reflects the current registered formations.
+<img width="591" height="361" alt="image" src="https://github.com/user-attachments/assets/0df7f0c9-2bb6-42d9-8ddb-4d61d3fc0883" />
