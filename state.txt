@@ -1,0 +1,4 @@
+create formation "Strike Team" "Merged" 0
+create formation "Alpha Wing" "F-16" 4
+create formation "Delta Force" "Su-57" 3
+create formation "Beta Squadron" "F-35 (shuffled)" 6
